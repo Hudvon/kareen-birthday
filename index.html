@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Kareen 💜</title>
+
+<style>
+
+/* ================= GLOBAL ================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+cursor:none;
+}
+
+body{
+height:100vh;
+background:#0d001a;
+overflow:hidden;
+color:white;
+}
+
+/* ================= INTRO ================= */
+
+.intro{
+position:fixed;
+width:100%;
+height:100%;
+background:radial-gradient(circle,#1a0033,#000);
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+transition:opacity 1s ease;
+z-index:10;
+}
+
+.gold-name{
+font-size:48px;
+background:linear-gradient(90deg,#ffd700,#fff5b1,#ffd700);
+-webkit-background-clip:text;
+color:transparent;
+letter-spacing:3px;
+margin-bottom:30px;
+}
+
+.intro button{
+padding:12px 30px;
+border:none;
+border-radius:30px;
+background:#a855f7;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+opacity:0;
+transition:opacity 1s ease;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* Stars */
+.stars{
+position:absolute;
+width:100%;
+height:100%;
+background:url("https://www.transparenttextures.com/patterns/stardust.png");
+animation:moveStars 80s linear infinite;
+opacity:0.3;
+}
+
+@keyframes moveStars{
+from{background-position:0 0;}
+to{background-position:2000px 2000px;}
+}
+
+/* ================= CARD ================= */
+
+.container{perspective:1200px;z-index:2;}
+
+.card{
+width:420px;
+height:320px;
+cursor:pointer;
+}
+
+.card-inner{
+width:100%;
+height:100%;
+transition:transform 1s;
+transform-style:preserve-3d;
+position:relative;
+}
+
+.card-inner.flipped{transform:rotateY(180deg);}
+
+.card-front,.card-back{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:20px;
+backface-visibility:hidden;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+padding:30px;
+text-align:center;
+box-shadow:0 20px 80px rgba(168,85,247,0.5);
+background:linear-gradient(145deg,#2a004d,#3b0066);
+}
+
+.card-back{
+transform:rotateY(180deg);
+background:linear-gradient(145deg,#3b0066,#4c0099);
+}
+
+button{
+margin-top:20px;
+padding:10px 20px;
+border:none;
+border-radius:25px;
+background:#a855f7;
+color:white;
+cursor:pointer;
+}
+
+/* ================= FIREWORKS ================= */
+
+#fireworks{
+position:absolute;
+top:0;
+left:0;
+z-index:0;
+}
+
+/* ================= CURSOR ================= */
+
+.cursor-glow{
+position:fixed;
+width:60px;
+height:60px;
+background:radial-gradient(circle,#c084fc 0%,transparent 70%);
+border-radius:50%;
+pointer-events:none;
+transform:translate(-50%,-50%);
+z-index:3;
+}
+
+.sparkle{
+position:fixed;
+width:6px;
+height:6px;
+background:#c084fc;
+border-radius:50%;
+animation:sparkleFade 0.6s linear forwards;
+}
+
+@keyframes sparkleFade{
+to{opacity:0;transform:scale(2);}
+}
+
+</style>
+</head>
+
+<body>
+
+<audio id="heartbeat">
+    <source src="heartbeat.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="bgMusic" loop>
+    <source src="/home/houdini/Downloads/whitekeys.mp3" type="audio/mpeg">
+</audio>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+    <h1 class="gold-name" id="nameReveal"></h1>
+    <button onclick="enterExperience()">Enter 💜</button>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent">
+
+<div class="stars"></div>
+<canvas id="fireworks"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div class="container">
+    <div class="card" onclick="flipCard()">
+        <div class="card-inner" id="cardInner">
+
+            <div class="card-front">
+                <h1>Happy Birthday Kareen 💜</h1>
+                <p>Click to open your surprise ✨</p>
+            </div>
+
+            <div class="card-back">
+                <h2 id="typingText"></h2>
+                <button onclick="toggleMusic(event)">🎵 Play / Pause Music</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</div>
+
+<script>
+
+/* ================= NAME REVEAL ================= */
+
+const nameText = "Kareen 💜";
+let nameIndex = 0;
+
+function revealName() {
+    const el = document.getElementById("nameReveal");
+    if (nameIndex < nameText.length) {
+        el.innerHTML += nameText.charAt(nameIndex);
+        nameIndex++;
+        setTimeout(revealName, 150);
+    }
+}
+
+document.getElementById("heartbeat").play().catch(()=>{});
+revealName();
+
+function enterExperience() {
+    document.getElementById("intro").style.opacity = "0";
+    setTimeout(()=>{
+        document.getElementById("intro").style.display="none";
+        document.getElementById("mainContent").style.opacity="1";
+        document.getElementById("bgMusic").play().catch(()=>{});
+    },1000);
+}
+
+/* ================= CARD ================= */
+
+let typed = false;
+
+function flipCard() {
+    document.getElementById("cardInner").classList.toggle("flipped");
+    if (!typed) {
+        startTyping();
+        startFireworks();
+        typed = true;
+    }
+}
+
+function toggleMusic(e) {
+    e.stopPropagation();
+    const music = document.getElementById("bgMusic");
+    music.paused ? music.play() : music.pause();
+}
+
+/* ================= TYPING ================= */
+
+const message = "You are rare, powerful, unforgettable. May this year bring you deep love, luxury moments, success, and endless happiness ✨ Never stop shining.";
+
+let index = 0;
+
+function startTyping() {
+    const el = document.getElementById("typingText");
+    function type() {
+        if (index < message.length) {
+            el.innerHTML += message.charAt(index);
+            index++;
+            setTimeout(type, 35);
+        }
+    }
+    type();
+}
+
+/* ================= FIREWORKS ================= */
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function createFirework(x, y) {
+    for (let i = 0; i < 60; i++) {
+        particles.push({
+            x: x,
+            y: y,
+            angle: Math.random() * 2 * Math.PI,
+            speed: Math.random() * 5 + 2,
+            life: 100
+        });
+    }
+}
+
+function startFireworks() {
+    setInterval(() => {
+        createFirework(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height / 2
+        );
+    }, 800);
+}
+
+function animateFireworks() {
+    ctx.fillStyle = "rgba(13,0,26,0.2)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach((p, i) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.life--;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = "#c084fc";
+        ctx.fill();
+
+        if (p.life <= 0) particles.splice(i, 1);
+    });
+
+    requestAnimationFrame(animateFireworks);
+}
+
+animateFireworks();
+
+/* ================= CURSOR EFFECT ================= */
+
+const glow = document.getElementById("cursorGlow");
+
+document.addEventListener("mousemove", e => {
+    glow.style.left = e.clientX + "px";
+    glow.style.top = e.clientY + "px";
+
+    const sparkle = document.createElement("div");
+    sparkle.className = "sparkle";
+    sparkle.style.left = e.clientX + "px";
+    sparkle.style.top = e.clientY + "px";
+    document.body.appendChild(sparkle);
+
+    setTimeout(()=>sparkle.remove(),600);
+});
+
+</script>
+
+</body>
+</html>
